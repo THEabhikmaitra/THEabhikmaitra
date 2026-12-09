@@ -24,6 +24,8 @@ async function fetchStats() {
       user(login: $login) {
         name
         login
+        createdAt
+        followers { totalCount }
         contributionsCollection {
           totalCommitContributions
           totalPullRequestContributions
@@ -80,6 +82,65 @@ async function fetchStats() {
     throw new Error(JSON.stringify(json.errors));
   }
   return json.data.user;
+}
+
+function renderHeroSvg(user) {
+  const cc = user.contributionsCollection;
+  const totalContrib = cc.contributionCalendar?.totalContributions || 0;
+  const repoCount = user.repositories?.totalCount || 0;
+  const memberSince = (user.createdAt || "2016").slice(0, 4);
+
+  return `<svg width="860" height="196" viewBox="0 0 860 196" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="860" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="55%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="460" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="859" height="195" rx="14" fill="url(#heroBg)" stroke="#334155" />
+  <circle cx="810" cy="36" r="110" fill="#38BDF8" fill-opacity="0.06" />
+  <circle cx="720" cy="170" r="85" fill="#818CF8" fill-opacity="0.07" />
+
+  <!-- Top availability badge -->
+  <g transform="translate(28, 24)">
+    <rect x="0" y="0" width="292" height="24" rx="12" fill="#0F172A" stroke="#1E293B" />
+    <circle cx="14" cy="12" r="4" fill="#34D399" />
+    <text x="25" y="16" fill="#A7F3D0" font-size="11" font-weight="600">OPEN FOR GROWTH · PRODUCT · AI SEARCH ROLES</text>
+  </g>
+
+  <!-- Main identity -->
+  <text x="28" y="84" fill="#F8FAFC" font-size="30" font-weight="800" letter-spacing="0.4">ABHIK MAITRA</text>
+  <rect x="28" y="94" width="230" height="3" rx="1.5" fill="url(#accentLine)" />
+  <text x="28" y="120" fill="#CBD5E1" font-size="14" font-weight="600">SEO · AEO · GEO · LLMO Architect | AI &amp; Product Growth Leader | Founder @ ZELMU</text>
+  <text x="28" y="144" fill="#94A3B8" font-size="12">11+ Years · 300+ Web Builds · 14+ Android Apps · 2,000+ Investor / BD Network · India · UAE · UK · Europe · USA</text>
+
+  <!-- Bottom tags -->
+  <g transform="translate(28, 159)">
+    <rect x="0" y="0" width="86" height="22" rx="6" fill="#1E293B" /><text x="43" y="15" fill="#7DD3FC" font-size="11" font-weight="600" text-anchor="middle">15x Traffic</text>
+    <rect x="94" y="0" width="82" height="22" rx="6" fill="#1E293B" /><text x="135" y="15" fill="#6EE7B7" font-size="11" font-weight="600" text-anchor="middle">7x Leads</text>
+    <rect x="184" y="0" width="110" height="22" rx="6" fill="#1E293B" /><text x="239" y="15" fill="#C4B5FD" font-size="11" font-weight="600" text-anchor="middle">26 Agentic Gates</text>
+    <rect x="302" y="0" width="118" height="22" rx="6" fill="#1E293B" /><text x="361" y="15" fill="#FDE68A" font-size="11" font-weight="600" text-anchor="middle">MIT Open Source</text>
+  </g>
+
+  <!-- Right KPI card -->
+  <g transform="translate(658, 24)">
+    <rect x="0" y="0" width="174" height="148" rx="10" fill="#0F172A" fill-opacity="0.88" stroke="#334155" />
+    <text x="16" y="25" fill="#38BDF8" font-size="11" font-weight="700" letter-spacing="0.8">LIVE TELEMETRY</text>
+    <text x="16" y="54" fill="#94A3B8" font-size="11">Contributions (1y)</text>
+    <text x="158" y="54" fill="#F8FAFC" font-size="14" font-weight="800" text-anchor="end">${escapeXml(String(totalContrib))}</text>
+    <text x="16" y="82" fill="#94A3B8" font-size="11">Owned Repos</text>
+    <text x="158" y="82" fill="#F8FAFC" font-size="14" font-weight="800" text-anchor="end">${escapeXml(String(repoCount))}</text>
+    <text x="16" y="110" fill="#94A3B8" font-size="11">On GitHub Since</text>
+    <text x="158" y="110" fill="#34D399" font-size="14" font-weight="800" text-anchor="end">${escapeXml(memberSince)}</text>
+    <text x="16" y="135" fill="#64748B" font-size="10">Updated daily via GH Actions</text>
+  </g>
+</svg>`;
 }
 
 function computeRank(commits, prs, issues, stars) {
@@ -161,7 +222,7 @@ function renderTopLangsSvg(user) {
   let curX = 0;
   const barWidth = 382;
   const segments = sorted
-    .map(([name, info]) => {
+    .map(([, info]) => {
       const w = Math.max(2, (info.size / grandTotal) * barWidth);
       const rect = `<rect x="${curX.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="8" fill="${escapeXml(info.color)}" />`;
       curX += w;
@@ -196,12 +257,25 @@ function renderTopLangsSvg(user) {
 </svg>`;
 }
 
+function buildSmoothPath(pts) {
+  if (pts.length === 0) return "";
+  if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const mx = ((p0.x + p1.x) / 2).toFixed(1);
+    d += ` C ${mx} ${p0.y.toFixed(1)}, ${mx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+  }
+  return d;
+}
+
 function renderActivityGraphSvg(user) {
   const days = (user.contributionsCollection?.contributionCalendar?.weeks || [])
     .flatMap((w) => w.contributionDays || [])
     .slice(-31);
 
-  const w = 820;
+  const w = 860;
   const h = 230;
   const padL = 46;
   const padR = 24;
@@ -217,9 +291,7 @@ function renderActivityGraphSvg(user) {
     return { x, y, count: d.contributionCount || 0, date: d.date };
   });
 
-  const linePath = pts
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    .join(" ");
+  const linePath = buildSmoothPath(pts);
   const areaPath =
     pts.length > 0
       ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + chartH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + chartH).toFixed(1)} Z`
@@ -263,10 +335,11 @@ function renderActivityGraphSvg(user) {
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const user = await fetchStats();
+  fs.writeFileSync(path.join(OUT_DIR, "hero.svg"), renderHeroSvg(user), "utf8");
   fs.writeFileSync(path.join(OUT_DIR, "stats.svg"), renderStatsSvg(user), "utf8");
   fs.writeFileSync(path.join(OUT_DIR, "top-langs.svg"), renderTopLangsSvg(user), "utf8");
   fs.writeFileSync(path.join(OUT_DIR, "activity-graph.svg"), renderActivityGraphSvg(user), "utf8");
-  console.log("Generated stats.svg, top-langs.svg, activity-graph.svg");
+  console.log("Generated hero.svg, stats.svg, top-langs.svg, activity-graph.svg");
 }
 
 main().catch((err) => {
