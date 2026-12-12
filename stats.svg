@@ -1,0 +1,36 @@
+<svg width="450" height="190" viewBox="0 0 450 190" fill="none" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="0.5" y="0.5" width="449" height="189" rx="10" fill="#1A1B27" stroke="#30364D" />
+  <text x="24" y="32" fill="#70A5FD" font-size="16" font-weight="700">Abhik Maitra's GitHub Stats</text>
+  
+      <g transform="translate(24, 56)">
+        <circle cx="5" cy="-4" r="3.5" fill="#FBBF24" />
+        <text x="16" y="0" fill="#A9B1D6" font-size="13" font-weight="600">Total Stars:</text>
+        <text x="215" y="0" fill="#C0CAF5" font-size="13" font-weight="700" text-anchor="end">0</text>
+      </g>
+      <g transform="translate(24, 80)">
+        <circle cx="5" cy="-4" r="3.5" fill="#38BDF8" />
+        <text x="16" y="0" fill="#A9B1D6" font-size="13" font-weight="600">Commits (1y):</text>
+        <text x="215" y="0" fill="#C0CAF5" font-size="13" font-weight="700" text-anchor="end">281</text>
+      </g>
+      <g transform="translate(24, 104)">
+        <circle cx="5" cy="-4" r="3.5" fill="#34D399" />
+        <text x="16" y="0" fill="#A9B1D6" font-size="13" font-weight="600">Total PRs:</text>
+        <text x="215" y="0" fill="#C0CAF5" font-size="13" font-weight="700" text-anchor="end">2</text>
+      </g>
+      <g transform="translate(24, 128)">
+        <circle cx="5" cy="-4" r="3.5" fill="#A78BFA" />
+        <text x="16" y="0" fill="#A9B1D6" font-size="13" font-weight="600">Total Issues:</text>
+        <text x="215" y="0" fill="#C0CAF5" font-size="13" font-weight="700" text-anchor="end">0</text>
+      </g>
+      <g transform="translate(24, 152)">
+        <circle cx="5" cy="-4" r="3.5" fill="#FB7185" />
+        <text x="16" y="0" fill="#A9B1D6" font-size="13" font-weight="600">Contributed to:</text>
+        <text x="215" y="0" fill="#C0CAF5" font-size="13" font-weight="700" text-anchor="end">2</text>
+      </g>
+  <g transform="translate(362, 102)">
+    <circle cx="0" cy="0" r="38" stroke="#292E42" stroke-width="6" fill="none" />
+    <circle cx="0" cy="0" r="38" stroke="#70A5FD" stroke-width="6" stroke-linecap="round" fill="none"
+      stroke-dasharray="238.8" stroke-dashoffset="76.4" transform="rotate(-90)" />
+    <text x="0" y="7" fill="#C0CAF5" font-size="22" font-weight="800" text-anchor="middle">B+</text>
+  </g>
+</svg>
